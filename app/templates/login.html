@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white text-center">
+                <h4 class="mb-0">Acceso al Sistema BiblioGalileo</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <img src="{{ url_for('static', filename='logo-galileo.png') }}" alt="Universidad Galileo" class="img-fluid" style="max-height: 90px;">
+                </div>
+                {% if error %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                <form action="/login" method="POST">
+                    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                    <div class="mb-3">
+                        <label for="correo" class="form-label fw-bold">Correo Institucional o Registrado:</label>
+                        <input type="email" name="correo" id="correo" class="form-control" autocomplete="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="clave" class="form-label fw-bold">Contraseña:</label>
+                        <input type="password" name="clave" id="clave" class="form-control" autocomplete="current-password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+                </form>
+                <p class="text-muted small text-center mt-3 mb-0">¿Sin contraseña? Solicítala al personal bibliotecario.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

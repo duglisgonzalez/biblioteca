@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">🏫 Reservación de Salas de Estudio</h2>
+    <form action="/salas" method="GET" class="d-flex gap-2 align-items-center">
+        <label for="fecha" class="fw-bold">Fecha:</label>
+        <input type="date" name="fecha" id="fecha" class="form-control" value="{{ fecha.isoformat() }}"
+               min="{{ hoy.isoformat() }}" max="{{ max_fecha.isoformat() }}" onchange="this.form.submit()">
+        <noscript><button class="btn btn-primary">Ver</button></noscript>
+    </form>
+</div>
+
+<p class="text-muted small">Bloques de 2 horas. Reservas hasta 14 días antes; máximo 2 reservas activas por persona.
+    Con préstamos atrasados o multas pendientes no se puede reservar.</p>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle text-center mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="text-start">Sala</th>
+                        {% for h in bloques %}
+                            <th>{{ '%02d' % h }}:00–{{ '%02d' % (h + 2) }}:00</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in salas %}
+                    <tr>
+                        <td class="text-start fw-bold">{{ s.nombre }}<br><small class="text-muted">{{ s.capacidad }} personas</small></td>
+                        {% for h in bloques %}
+                            {% set r = ocupadas.get((s.id_sala, h)) %}
+                            <td>
+                                {% if r %}
+                                    {% if r.id_miembro == session.get('id_miembro') or session.get('rol') == 'Bibliotecario' %}
+                                        <span class="badge bg-info text-dark d-block mb-1">{{ 'Tu reserva' if r.id_miembro == session.get('id_miembro') else r.nombre }}</span>
+                                        <form action="/salas/cancelar/{{ r.id_reserva }}" method="POST">
+                                            <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                                            <input type="hidden" name="fecha" value="{{ fecha.isoformat() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Ocupada</span>
+                                    {% endif %}
+                                {% elif pasado[h] %}
+                                    <span class="text-muted">—</span>
+                                {% else %}
+                                    <form action="/salas/reservar" method="POST">
+                                        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                                        <input type="hidden" name="id_sala" value="{{ s.id_sala }}">
+                                        <input type="hidden" name="fecha" value="{{ fecha.isoformat() }}">
+                                        <input type="hidden" name="hora_inicio" value="{{ h }}">
+                                        <button type="submit" class="btn btn-sm btn-success">Reservar</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

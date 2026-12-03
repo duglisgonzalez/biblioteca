@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">💳 Estado de Cuenta</h2>
+    <button class="btn btn-outline-secondary btn-sm no-print" onclick="window.print()">🖨️ Imprimir</button>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="fw-bold mb-1">{{ miembro.nombre_miembro }}</h5>
+                <p class="text-muted mb-2">{{ miembro.correo }}</p>
+                <p class="mb-1"><strong>Tipo de cliente:</strong> {{ miembro.rol }}
+                    ({{ miembro.max_libros }} libros / {{ miembro.dias_prestamo }} días)</p>
+                <p class="mb-0"><strong>Miembro desde:</strong> {{ miembro.fecha_membresia }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100 {{ 'border-danger' if bloqueado else 'border-success' }}">
+            <div class="card-body">
+                <p class="mb-1"><strong>Multas pendientes:</strong> <span class="text-danger fw-bold">Q {{ '%.2f' % resumen.pendiente }}</span></p>
+                <p class="mb-1"><strong>Multa estimada por atrasos en curso:</strong> Q {{ '%.2f' % resumen.estimado }}</p>
+                <p class="mb-2"><strong>Total pagado:</strong> Q {{ '%.2f' % resumen.pagado }}</p>
+                {% if bloqueado %}
+                    <span class="badge bg-danger">Cuenta bloqueada: no puede prestar, renovar ni reservar salas</span>
+                {% else %}
+                    <span class="badge bg-success">Cuenta al día</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5>Préstamos pendientes</h5>
+<table class="table table-sm table-hover align-middle mb-4">
+    <thead class="table-light"><tr><th>Libro</th><th>Prestado</th><th>Fecha límite</th><th>Atraso</th><th>Multa estimada</th></tr></thead>
+    <tbody>
+        {% for p in prestamos %}
+        <tr>
+            <td>{{ p.titulo }}</td><td>{{ p.fecha_prestamo }}</td><td>{{ p.fecha_limite }}</td>
+            <td>{% if p.dias_retraso %}<span class="badge bg-danger">{{ p.dias_retraso }} días</span>{% else %}—{% endif %}</td>
+            <td>Q {{ '%.2f' % p.multa_estimada }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-muted text-center">Sin préstamos pendientes.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h5>Multas</h5>
+<table class="table table-sm table-hover align-middle mb-4">
+    <thead class="table-light"><tr><th>#</th><th>Libro</th><th>Atraso</th><th>Monto</th><th>Generada</th><th>Estado</th></tr></thead>
+    <tbody>
+        {% for m in multas %}
+        <tr>
+            <td>{{ m.id_multa }}</td><td>{{ m.titulo }}</td><td>{{ m.dias_retraso }} días</td>
+            <td>Q {{ '%.2f' % m.monto }}</td><td>{{ m.fecha_generada }}</td>
+            <td>
+                {% if m.fecha_pago %}
+                    <span class="badge bg-success">Pagada ({{ m.tipo_pago }})</span>
+                    <a href="/recibo/{{ m.id_multa }}" class="ms-1 no-print">Ver recibo</a>
+                {% else %}
+                    <span class="badge bg-warning text-dark">Pendiente: pagar en mostrador</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-muted text-center">Sin multas registradas.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h5>Reservas de sala próximas</h5>
+<table class="table table-sm align-middle">
+    <thead class="table-light"><tr><th>Sala</th><th>Fecha</th><th>Horario</th></tr></thead>
+    <tbody>
+        {% for r in reservas %}
+        <tr><td>{{ r.sala }}</td><td>{{ r.fecha }}</td><td>{{ '%02d' % r.hora_inicio }}:00–{{ '%02d' % (r.hora_inicio + 2) }}:00</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="text-muted text-center">Sin reservas activas.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

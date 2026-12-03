@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📊 Reportes y Estadísticas — BiblioGalileo</h2>
+    <span class="text-muted">Actualizado al {{ fecha_actual }}</span>
+</div>
+
+<!-- 1. Tarjetas de Indicadores (KPIs) -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-start border-primary border-4 h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1">Títulos en Catálogo</h6>
+                <h2 class="fw-bold text-primary mb-0">{{ kpis.total_titulos }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-start border-success border-4 h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1">Ejemplares Disponibles</h6>
+                <h2 class="fw-bold text-success mb-0">{{ kpis.ejemplares_disponibles }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-start border-info border-4 h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1">Miembros Registrados</h6>
+                <h2 class="fw-bold text-info mb-0">{{ kpis.total_miembros }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-start border-danger border-4 h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1">Préstamos Atrasados</h6>
+                <h2 class="fw-bold text-danger mb-0">{{ kpis.prestamos_atrasados }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Gráficos Estadísticos -->
+<div class="row g-4 mb-4">
+    <!-- Gráfico: Libros más prestados -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-bold">
+                Libros Más Prestados (Top 10)
+            </div>
+            <div class="card-body">
+                <canvas id="graficaLibros" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico: Géneros más populares -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-bold">
+                Géneros Más Populares (Por Préstamos)
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="graficaGeneros" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Gráfico: Reporte mensual de préstamos -->
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white fw-bold">
+                Reporte Mensual de Préstamos
+            </div>
+            <div class="card-body">
+                <canvas id="graficaMensual" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Tablas de Detalle -->
+<div class="row g-4">
+    <!-- Tabla: Miembros con préstamos atrasados -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-danger text-white fw-bold">
+                ⚠️ Miembros con Préstamos Atrasados
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Miembro</th>
+                                <th>Libro</th>
+                                <th>Fecha Límite</th>
+                                <th>Retraso</th>
+                                <th>Multa Est.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in atrasados %}
+                            <tr>
+                                <td class="fw-bold">{{ a.nombre_miembro }}</td>
+                                <td>{{ a.titulo }}</td>
+                                <td>{{ a.fecha_limite }}</td>
+                                <td><span class="badge bg-danger">{{ a.dias_retraso }} días</span></td>
+                                <td class="text-danger fw-bold">Q {{ "%.2f"|format(a.multa) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    No hay miembros con préstamos atrasados actualmente.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla: Cantidad de libros por género -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-secondary text-white fw-bold">
+                Inventario por Género
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Género</th>
+                                <th class="text-center">Títulos</th>
+                                <th class="text-center">Disponibles</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for g in inventario_generos %}
+                            <tr>
+                                <td class="fw-semibold">{{ g.genero }}</td>
+                                <td class="text-center"><span class="badge bg-primary">{{ g.cantidad_libros }}</span></td>
+                                <td class="text-center"><span class="badge bg-success">{{ g.ejemplares }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Librería Chart.js desde CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
+<script>
+    // Datos enviados desde Flask
+    const librosLabels = {{ chart_libros.labels | tojson }};
+    const librosData = {{ chart_libros.data | tojson }};
+
+    const generosLabels = {{ chart_generos.labels | tojson }};
+    const generosData = {{ chart_generos.data | tojson }};
+
+    const mesesLabels = {{ chart_mensual.labels | tojson }};
+    const mesesData = {{ chart_mensual.data | tojson }};
+
+    // 1. Gráfica de barras horizontales: Libros más prestados
+    new Chart(document.getElementById('graficaLibros'), {
+        type: 'bar',
+        data: {
+            labels: librosLabels,
+            datasets: [{
+                label: 'Veces prestado',
+                data: librosData,
+                backgroundColor: '#0d6efd',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+
+    // 2. Gráfica de dona: Géneros más populares
+    new Chart(document.getElementById('graficaGeneros'), {
+        type: 'doughnut',
+        data: {
+            labels: generosLabels,
+            datasets: [{
+                data: generosData,
+                backgroundColor: [
+                    '#0d6efd', '#198754', '#ffc107', '#dc3545',
+                    '#6f42c1', '#0dcaf0', '#fd7e14', '#20c997'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'right' } }
+        }
+    });
+
+    // 3. Gráfica de línea: Préstamos por mes
+    new Chart(document.getElementById('graficaMensual'), {
+        type: 'line',
+        data: {
+            labels: mesesLabels,
+            datasets: [{
+                label: 'Total de Préstamos',
+                data: mesesData,
+                borderColor: '#198754',
+                backgroundColor: 'rgba(25, 135, 84, 0.15)',
+                fill: true,
+                tension: 0.3,
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+</script>
+{% endblock %}

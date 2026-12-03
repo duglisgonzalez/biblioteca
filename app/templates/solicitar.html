@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Solicitar Préstamo de Libro</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-light border mb-3">
+                    <h5 class="fw-bold mb-2">📚 {{ libro.titulo }}</h5>
+                    <p class="mb-1"><strong>Autor:</strong> {{ libro.nombre_autor }}</p>
+                    <p class="mb-1"><strong>Género:</strong> {{ libro.genero }}</p>
+                    <p class="mb-0">
+                        <strong>Solicitante:</strong> {{ session.get('nombre_miembro') }} 
+                        <span class="badge bg-secondary">{{ session.get('rol') }}</span>
+                    </p>
+                </div>
+
+                <div class="alert alert-info py-2 small">
+                    ℹ️ Política para <strong>{{ session.get('rol') }}</strong>: hasta <strong>{{ max_libros }} materiales</strong> simultáneos por <strong>{{ dias_prestamo }} días</strong>.
+                </div>
+
+                <form action="/solicitar/{{ libro.id_libro }}" method="POST">
+                    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                    <div class="mb-3">
+                        <label for="fecha_limite" class="form-label fw-bold">Fecha Límite de Devolución:</label>
+                        <input type="date" id="fecha_limite" class="form-control" value="{{ fecha_sugerida }}" readonly>
+                        <div class="form-text">Fijada según tu perfil ({{ dias_prestamo }} días).</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="/" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-success">Confirmar Solicitud</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

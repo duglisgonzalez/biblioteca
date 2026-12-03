@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <img src="{{ url_for('static', filename='logo-galileo.png') }}" alt="Universidad Galileo" height="48" class="mb-2">
+                        <h4 class="fw-bold mb-0">BiblioGalileo</h4>
+                        <small class="text-muted">Recibo de pago de multa</small>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold">Recibo No. {{ '%06d' % recibo.numero }}</div>
+                        <small>{{ recibo.fecha_pago.strftime('%d/%m/%Y %H:%M') }}</small>
+                    </div>
+                </div>
+                <hr>
+                <p class="mb-1"><strong>Recibido de:</strong> {{ recibo.nombre_miembro }} ({{ recibo.rol }})</p>
+                <p class="mb-3"><strong>Correo:</strong> {{ recibo.correo }}</p>
+                <table class="table table-sm mb-3">
+                    <tr><th>Concepto</th><td>Multa por devolución tardía: "{{ recibo.titulo }}"</td></tr>
+                    <tr><th>Préstamo / fecha límite</th><td>{{ recibo.fecha_prestamo }} / {{ recibo.fecha_limite }}</td></tr>
+                    <tr><th>Días de atraso</th><td>{{ recibo.dias_retraso }} × Q {{ '%.2f' % monto_diario }} (tope Q 100.00)</td></tr>
+                    <tr><th>Tipo de pago</th><td>{{ recibo.tipo_pago }}</td></tr>
+                    <tr class="table-light"><th>Total pagado</th><td class="fw-bold fs-5">Q {{ '%.2f' % recibo.monto }}</td></tr>
+                </table>
+                <p class="mb-0 small text-muted">Atendido por: {{ recibo.recibido_por }}</p>
+                <div class="d-flex justify-content-between mt-4 no-print">
+                    <a href="javascript:history.back()" class="btn btn-secondary">Volver</a>
+                    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir recibo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

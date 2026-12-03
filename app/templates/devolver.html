@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Registrar Devolución de Libro</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5>Detalles del Préstamo #{{ prestamo.id_prestamo }}</h5>
+                    <p class="mb-1"><strong>Miembro:</strong> {{ prestamo.nombre_miembro }}</p>
+                    <p class="mb-1"><strong>Libro:</strong> {{ prestamo.titulo }}</p>
+                    <p class="mb-1"><strong>Fecha Límite:</strong> {{ prestamo.fecha_limite_devolucion }}</p>
+                    {% if dias_retraso > 0 %}
+                        <div class="alert alert-danger mt-3 mb-0">
+                            ⚠️ <strong>¡Préstamo Con Retraso!</strong> Retraso de {{ dias_retraso }} día(s). Multa estimada: <strong>Q {{ multa }}</strong> (Q 5.00 / día).
+                        </div>
+                    {% else %}
+                        <div class="alert alert-success mt-3 mb-0">
+                            ✅ Devolución dentro del plazo pactado (Sin multa).
+                        </div>
+                    {% endif %}
+                </div>
+
+                <form action="/prestamos/devolver/{{ prestamo.id_prestamo }}" method="POST">
+                    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label fw-bold">Observaciones del Estado del Libro:</label>
+                        <textarea name="observaciones" id="observaciones" class="form-control" rows="3" placeholder="Ej: Libro devuelto en buen estado. Multa pagada."></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="/admin" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-success">Confirmar Devolución</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

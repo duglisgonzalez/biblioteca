@@ -1,0 +1,12 @@
+# Secretos y datos propios de cada servidor: nunca al repo
+.env
+admin-inicial.txt
+certs/
+firewall/
+
+# Originales del proyecto (entregables, venv de Windows)
+src/
+*.zip
+
+__pycache__/
+*.pyc

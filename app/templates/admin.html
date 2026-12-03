@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>🛠️ Panel de Bibliotecario y Catalogación</h2>
+    <span class="badge bg-info text-dark fs-6">Modo Administrativo</span>
+</div>
+
+<!-- Pestañas de Navegación del Panel -->
+<ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-bold" id="prestamos-tab" data-bs-toggle="tab" data-bs-target="#tab-prestamos" type="button">
+            📋 Préstamos Activos ({{ prestamos|length }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold" id="libro-tab" data-bs-toggle="tab" data-bs-target="#tab-libro" type="button">
+            📚 + Nuevo Libro
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold" id="autor-tab" data-bs-toggle="tab" data-bs-target="#tab-autor" type="button">
+            ✍️ + Nuevo Autor
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold" id="miembro-tab" data-bs-toggle="tab" data-bs-target="#tab-miembro" type="button">
+            👤 + Nuevo Miembro
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold" id="clave-tab" data-bs-toggle="tab" data-bs-target="#tab-clave" type="button">
+            🔑 Contraseñas
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold" id="multas-tab" data-bs-toggle="tab" data-bs-target="#tab-multas" type="button">
+            💰 Multas y Cuentas ({{ multas|length }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold" id="tipos-tab" data-bs-toggle="tab" data-bs-target="#tab-tipos" type="button">
+            🏷️ Tipos de Cliente
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="adminTabsContent">
+    
+    <!-- PESTAÑA 1: CONTROL GLOBAL DE PRÉSTAMOS EN MOSTRADOR -->
+    <div class="tab-pane fade show active" id="tab-prestamos" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white fw-bold">
+                Préstamos Pendientes de Devolución (Todos los Usuarios)
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Usuario</th>
+                                <th>Rol</th>
+                                <th>Libro</th>
+                                <th>Fecha Límite</th>
+                                <th>Estado</th>
+                                <th>Acción Mostrador</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in prestamos %}
+                            <tr>
+                                <td>#{{ p.id_prestamo }}</td>
+                                <td class="fw-bold">{{ p.nombre_miembro }}</td>
+                                <td><span class="badge bg-secondary">{{ p.rol }}</span></td>
+                                <td>{{ p.titulo }}</td>
+                                <td>{{ p.fecha_limite }}</td>
+                                <td>
+                                    {% if p.atrasado %}
+                                        <span class="badge bg-danger">Atrasado</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Activo</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="/prestamos/devolver/{{ p.id_prestamo }}" class="btn btn-sm btn-success">Recibir Devolución</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">No hay préstamos pendientes en este momento.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 2: REGISTRAR NUEVO LIBRO -->
+    <div class="tab-pane fade" id="tab-libro" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white fw-bold">Catalogar Nuevo Libro[cite: 5, 31]</div>
+            <div class="card-body">
+                <form action="/admin/libro/nuevo" method="POST" class="row g-3">
+                    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Título del Libro *</label>
+                        <input type="text" name="titulo" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Autor *</label>
+                        <select name="id_autor" class="form-select" required>
+                            <option value="" disabled selected>Seleccione un autor...</option>
+                            {% for a in autores %}
+                                <option value="{{ a.id_autor }}">{{ a.nombre_autor }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Género *</label>
+                        <input type="text" name="genero" class="form-control" placeholder="Ej. Literatura, Ciencia Ficción..." required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Año de Publicación</label>
+                        <input type="number" name="anio_publicacion" class="form-control" placeholder="Ej. 2024">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Editorial</label>
+                        <input type="text" name="editorial" class="form-control" placeholder="Ej. Sudamericana">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Ejemplares *</label>
+                        <input type="number" name="cantidad_disponible" class="form-control" min="1" value="1" required>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success">Guardar Libro en Catálogo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 3: REGISTRAR NUEVO AUTOR -->
+    <div class="tab-pane fade" id="tab-autor" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white fw-bold">Registrar Nuevo Autor[cite: 5, 6]</div>
+            <div class="card-body">
+                <form action="/admin/autor/nuevo" method="POST" class="row g-3">
+                    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Nombre Completo del Autor *</label>
+                        <input type="text" name="nombre_autor" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Nacionalidad</label>
+                        <input type="text" name="nacionalidad" class="form-control" placeholder="Ej. Guatemalteco, Colombiano...">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Biografía Breve</label>
+                        <textarea name="biografia" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success">Guardar Autor</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 4: REGISTRAR NUEVO MIEMBRO / USUARIO -->
+    <div class="tab-pane fade" id="tab-miembro" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white fw-bold">Registrar Nuevo Miembro[cite: 5, 6]</div>
+            <div class="card-body">
+                <form action="/admin/miembro/nuevo" method="POST" class="row g-3">
+                    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Nombre Completo *</label>
+                        <input type="text" name="nombre_miembro" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Tipo de Cliente *</label>
+                        <select name="rol" class="form-select" required>
+                            {% for t in tipos_cliente %}
+                                <option value="{{ t.tipo }}" {% if t.tipo == 'Estudiante' %}selected{% endif %}>{{ t.tipo }} (Máx. {{ t.max_libros }} libros / {{ t.dias_prestamo }} días)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Correo Electrónico *</label>
+                        <input type="email" name="correo" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Teléfono</label>
+                        <input type="text" name="telefono" class="form-control" placeholder="5555-0000">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Dirección</label>
+                        <input type="text" name="direccion" class="form-control" placeholder="Zona 10, Guatemala">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Contraseña inicial *</label>
+                        <input type="password" name="clave" class="form-control" minlength="10" autocomplete="new-password" required>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success">Registrar Usuario</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 5: ASIGNAR / RESTABLECER CONTRASEÑAS -->
+    <div class="tab-pane fade" id="tab-clave" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white fw-bold">Asignar o Restablecer Contraseña</div>
+            <div class="card-body">
+                <form action="/admin/miembro/clave" method="POST" class="row g-3">
+                    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                    <div class="col-md-7">
+                        <label class="form-label fw-bold">Miembro *</label>
+                        <select name="id_miembro" class="form-select" required>
+                            <option value="" disabled selected>Seleccione un miembro...</option>
+                            {% for m in miembros %}
+                                <option value="{{ m.id_miembro }}">{{ m.nombre_miembro }} — {{ m.correo }} ({{ m.rol }}){% if not m.tiene_clave %} · sin contraseña{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">Nueva contraseña (mín. 10) *</label>
+                        <input type="password" name="clave" class="form-control" minlength="10" autocomplete="new-password" required>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success">Guardar Contraseña</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 6: MULTAS PENDIENTES Y CONSULTA DE ESTADO DE CUENTA -->
+    <div class="tab-pane fade" id="tab-multas" role="tabpanel">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <form action="/estado_cuenta" method="GET" class="row g-2 align-items-end">
+                    <div class="col-md-9">
+                        <label class="form-label fw-bold">Consultar estado de cuenta de:</label>
+                        <select name="id_miembro" class="form-select" required>
+                            {% for m in miembros %}
+                                <option value="{{ m.id_miembro }}">{{ m.nombre_miembro }} — {{ m.correo }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3"><button type="submit" class="btn btn-primary w-100">Ver estado de cuenta</button></div>
+                </form>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white fw-bold">Multas Pendientes de Cobro</div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>#</th><th>Miembro</th><th>Libro</th><th>Atraso</th><th>Monto</th><th>Cobrar en mostrador</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for mu in multas %}
+                        <tr>
+                            <td>{{ mu.id_multa }}</td>
+                            <td><a href="/estado_cuenta?id_miembro={{ mu.id_miembro }}">{{ mu.nombre_miembro }}</a></td>
+                            <td>{{ mu.titulo }}</td>
+                            <td>{{ mu.dias_retraso }} días</td>
+                            <td class="fw-bold">Q {{ '%.2f' % mu.monto }}</td>
+                            <td>
+                                <form action="/admin/multa/{{ mu.id_multa }}/cobrar" method="POST" class="d-flex gap-2">
+                                    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                                    <select name="id_tipo_pago" class="form-select form-select-sm" required>
+                                        {% for tp in tipos_pago %}
+                                            <option value="{{ tp.id_tipo_pago }}">{{ tp.nombre }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-success text-nowrap">Cobrar y emitir recibo</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center py-4 text-muted">No hay multas pendientes.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 7: TIPOS DE CLIENTE (REGLAS DE PRÉSTAMO) -->
+    <div class="tab-pane fade" id="tab-tipos" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white fw-bold">Reglas de Préstamo por Tipo de Cliente</div>
+            <div class="card-body p-0">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light"><tr><th>Tipo</th><th>Máx. libros simultáneos</th><th>Días de préstamo</th><th></th></tr></thead>
+                    <tbody>
+                        {% for t in tipos_cliente %}
+                        <tr>
+                            <td class="fw-bold">{{ t.tipo }}</td>
+                            <td><input type="number" name="max_libros" form="tipo-{{ loop.index }}" class="form-control form-control-sm" min="1" max="50" value="{{ t.max_libros }}" required></td>
+                            <td><input type="number" name="dias_prestamo" form="tipo-{{ loop.index }}" class="form-control form-control-sm" min="1" max="90" value="{{ t.dias_prestamo }}" required></td>
+                            <td>
+                                <form id="tipo-{{ loop.index }}" action="/admin/tipo_cliente" method="POST">
+                                    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                                    <input type="hidden" name="tipo" value="{{ t.tipo }}">
+                                    <button type="submit" class="btn btn-sm btn-success">Guardar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

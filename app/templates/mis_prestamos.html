@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Mis Préstamos Pendientes</h2>
+    <span class="badge bg-primary fs-6">Usuario: {{ session.get('nombre_miembro') }}</span>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Libro</th>
+                        <th>Fecha Préstamo</th>
+                        <th>Fecha Límite</th>
+                        <th>Estado</th>
+                        <th>Multa Estimada</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in prestamos %}
+                    <tr>
+                        <td class="fw-bold">{{ p.titulo }}</td>
+                        <td>{{ p.fecha_prestamo }}</td>
+                        <td>{{ p.fecha_limite_devolucion }}</td>
+                        <td>
+                            {% if p.estado == 'Atrasado' or p.dias_retraso > 0 %}
+                                <span class="badge bg-danger">Atrasado ({{ p.dias_retraso }} días)</span>
+                            {% elif p.estado == 'Activo' %}
+                                <span class="badge bg-warning text-dark">Activo</span>
+                            {% else %}
+                                <span class="badge bg-success">Devuelto</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if p.multa > 0 %}
+                                <span class="text-danger fw-bold">Q {{ "%.2f"|format(p.multa) }}</span>
+                            {% else %}
+                                <span class="text-success">Q 0.00</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if p.estado != 'Devuelto' %}
+                                <div class="d-flex gap-2">
+                                    {% if p.dias_retraso == 0 and p.estado == 'Activo' %}
+                                        <form action="/prestamos/renovar/{{ p.id_prestamo }}" method="POST" class="d-inline">
+                    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Renovar (+7 días)</button>
+                                        </form>
+                                    {% else %}
+                                        <button class="btn btn-sm btn-outline-secondary" disabled title="No se puede renovar un libro atrasado">No renovable</button>
+                                    {% endif %}
+
+                                    <span class="text-muted small align-self-center">Devolver en mostrador</span>
+                                </div>
+                            {% else %}
+                                <span class="text-muted small">Completado</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            No tienes préstamos pendientes en este momento.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
